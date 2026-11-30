@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BackwardIcon,
   ForwardIcon,
@@ -44,6 +44,12 @@ export function PlayerBar() {
   const { togglePlay, next, previous, toggleShuffle, cycleRepeat } = usePlayer.getState();
   const [volumeOpen, setVolumeOpen] = useState(false);
 
+  // Preload the full-screen player chunk once a track is loaded so the very
+  // first expand animation starts immediately without waiting on Suspense.
+  useEffect(() => {
+    if (hasTrack) void import('./FullScreenPlayer');
+  }, [hasTrack]);
+
   return (
     // The side panel overlays the page; the pill re-centres in what's left.
     <div
@@ -51,11 +57,12 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
+        data-mini-pill
         className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(668px,100%)] grid-cols-[184px_minmax(180px,427px)_minmax(57px,auto)] items-center rounded-pill px-4"
         role="region"
         aria-label="Player"
       >
-        <div className="flex items-center justify-between pr-2">
+        <div data-mini-transport className="flex items-center justify-between pr-2">
           <button className={toggle} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
             <ShuffleIcon size={28} />
           </button>
@@ -80,7 +87,7 @@ export function PlayerBar() {
           </button>
         </div>
 
-        <div className="h-full min-w-0 px-4">
+        <div data-mini-info className="h-full min-w-0 px-4">
           <Lcd />
         </div>
 

@@ -11,12 +11,33 @@ export interface DesktopSettings {
   closeToTray: boolean;
 }
 
+interface WindowControls {
+  minimize(): void;
+  maximize(): void;
+  close(): void;
+}
+
+interface DesktopWindow {
+  state(): Promise<{ maximized: boolean; fullscreen: boolean }>;
+  setFullScreen(on: boolean): Promise<boolean>;
+  onStateChange?(callback: (state: { maximized: boolean; fullscreen: boolean }) => void): () => void;
+}
+
 interface DesktopApi {
   platform: string;
   settings: {
     get(): Promise<DesktopSettings>;
     set(change: Partial<DesktopSettings>): Promise<DesktopSettings>;
   };
+  paths?: {
+    root(): Promise<string>;
+  };
+  config?: {
+    get(): Promise<Record<string, unknown>>;
+    set(patch: Record<string, unknown>): Promise<Record<string, unknown>>;
+  };
+  windowControls?: WindowControls;
+  window?: DesktopWindow;
 }
 
 export const desktop: DesktopApi | null =
